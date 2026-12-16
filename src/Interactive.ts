@@ -274,10 +274,13 @@ export class Interactive implements IDisposable
     protected currentDragType: DragType;
     protected keyStrat: KeyboardActivateStrategy;
     /**
-     * Ignore 'click' events when we handle pointer down & up ourselves. However, we
-     * want to listen to them in case of screen readers that use 'click' events to trigger elements.
+     * We need to listen to 'click' events to handle screen readers that use those to trigger
+     * elements.
+     * When we get 'keyUp' events on certain HTML elements (<button> for example), the 'click' event
+     * happens before the keyUp. As such, we need to track when that would happen and not do a
+     * double activation.
      */
-    protected ignoreNextClick: boolean;
+    protected keyIsDown: boolean;
 
     constructor(opts: InteractiveOpts)
     {
@@ -304,14 +307,21 @@ export class Interactive implements IDisposable
         this.dragStartPoint = {x: 0, y: 0};
         this.currentDragType = DragType.None;
         this.pointerOnly = !!opts.pointerOnly;
-        this.ignoreNextClick = false;
+        this.keyIsDown = false;
         this.keyboardOnly = opts.keyboardOnly || false;
         this.keyStrat = opts.keyControl || KeyboardActivateStrategy.Normal;
         if (this.keyStrat == KeyboardActivateStrategy.Normal)
         {
+            this.keyStart.on(() => {
+                if (this.manager!.enabled)
+                {
+                    this.keyIsDown = true;
+                }
+            });
             this.keyStop.on(() => {
                 if (this.manager!.enabled)
                 {
+                    this.keyIsDown = false;
                     this.onActivate.emit(null);
                 }
             });
@@ -379,6 +389,8 @@ export class Interactive implements IDisposable
             // check for both blur and focus flags
             const fromMouse = NEXT_BLUR_SOURCE != KEYBOARD || NEXT_FOCUS_SOURCE != KEYBOARD;
             NEXT_BLUR_SOURCE = KEYBOARD;
+            // clear this just in case
+            this.keyIsDown = false;
             this.onBlur.emit(fromMouse);
         });
         this.htmlElement.style.position = 'absolute';
@@ -653,12 +665,6 @@ export class Interactive implements IDisposable
         // console.log('pointer up', ev);
         const id = this.getId(ev);
 
-        // can't prevent click events, so if it targeted us we can expect one to come right
-        // after and should ignore it
-        if (this.activePointerId == id && ev.target == this.htmlElement)
-        {
-            this.ignoreNextClick = true;
-        }
         // Bail if the id is not our id, and the following condition is not met:
         // * we are performing a sticky tap (we'd get a new touch id for the 2nd tap)
         // * _and_ the pointer id has not been claimed by another item during its pointer down
@@ -752,27 +758,18 @@ export class Interactive implements IDisposable
         // in case the HTML element isn't a div and would try to do something,
         // don't let that happen
         ev.preventDefault();
+        // ignore any event sent from a real pointer device, because we handle those already
+        if (ev instanceof PointerEvent && ev.pointerId != -1) return;
 
-        if (this.ignoreNextClick)
+        // see if we will get a keyup event to avoid double activation
+        if (this.keyIsDown)
         {
-            this.ignoreNextClick = false;
             return;
         }
 
         // at this point, we can expect this to be a screen reader sourced fake click
         // to activate it - treat it as a keyboard interaction for functionality
         this.onActivate.emit(null);
-    }
-
-    /**
-     * @internal
-     * If our HTML element is removed and then readded, that will cancel the click, so the
-     * InteractionManager needs to tell us to clear our flag when it changes the interaction
-     * context (in response to an activation).
-     */
-    public clearIgnoreNextClick()
-    {
-        this.ignoreNextClick = false;
     }
 
     private getId(ev: PointerEvent|TouchEvent|MouseEvent): number

@@ -813,7 +813,6 @@ export class InteractionManager
             item.manager = this;
             item.updatePosition();
             this.htmlContainer.appendChild(item.htmlElement);
-            item.clearIgnoreNextClick();
             if (item.keyboardOnly != KEYBOARD_ONLY_NO_INTERACT)
                 item.htmlElement.tabIndex = item.pointerOnly ? -1 : tabIndex++;
             this.currentDisposable.add(item.onFocus.add(() => this.onFocused(item)));
@@ -865,7 +864,6 @@ export class InteractionManager
             fullFamily.push(child);
             child.manager = this;
             this.htmlContainer.appendChild(child.htmlElement);
-            child.clearIgnoreNextClick();
             // set tab index to -1 to allow use by focus() but not tab
             child.htmlElement.tabIndex = -1;
             this.currentDisposable.add(child.onFocus.add(() => this.onFocused(child)));
@@ -898,7 +896,6 @@ export class InteractionManager
                 existingList.push(item);
                 fullFamily.push(item);
                 this.htmlContainer.appendChild(item.htmlElement);
-                item.clearIgnoreNextClick();
                 // set tab index to -1 to allow use by focus() but not tab
                 item.htmlElement.tabIndex = -1;
                 this.currentDisposable.add(item.onFocus.add(() => this.onFocused(item)));
