@@ -759,7 +759,7 @@ export class Interactive implements IDisposable
         // don't let that happen
         ev.preventDefault();
         // ignore any event sent from a real pointer device, because we handle those already
-        if (ev instanceof PointerEvent && ev.pointerId != -1) return;
+        if (ev instanceof PointerEvent && ev.pointerId >= 0 && ev.pointerType) return;
 
         // see if we will get a keyup event to avoid double activation
         if (this.keyIsDown)
