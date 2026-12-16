@@ -220,6 +220,12 @@ const idTracker = new StickyDragIdChecker();
  */
 const EMPTY_RECT = {x:0, y:0, width:0, height:0};
 
+enum ClickIgnoreState {
+    ready,
+    ignoreClick,
+    ignoreKeyUp,
+}
+
 export class Interactive implements IDisposable
 {
     public manager: InteractionManager | null = null;
@@ -279,8 +285,10 @@ export class Interactive implements IDisposable
      * When we get 'keyUp' events on certain HTML elements (<button> for example), the 'click' event
      * happens before the keyUp. As such, we need to track when that would happen and not do a
      * double activation.
+     * This needs robust handling, because apparently (in Chrome at least), Enter & Space send
+     * click/keyup events in a different order.
      */
-    protected keyIsDown: boolean;
+    protected clickIgnore: ClickIgnoreState;
 
     constructor(opts: InteractiveOpts)
     {
@@ -307,21 +315,21 @@ export class Interactive implements IDisposable
         this.dragStartPoint = {x: 0, y: 0};
         this.currentDragType = DragType.None;
         this.pointerOnly = !!opts.pointerOnly;
-        this.keyIsDown = false;
+        this.clickIgnore = ClickIgnoreState.ready;
         this.keyboardOnly = opts.keyboardOnly || false;
         this.keyStrat = opts.keyControl || KeyboardActivateStrategy.Normal;
         if (this.keyStrat == KeyboardActivateStrategy.Normal)
         {
-            this.keyStart.on(() => {
-                if (this.manager!.enabled)
-                {
-                    this.keyIsDown = true;
-                }
-            });
             this.keyStop.on(() => {
                 if (this.manager!.enabled)
                 {
-                    this.keyIsDown = false;
+                    if (this.clickIgnore == ClickIgnoreState.ignoreKeyUp)
+                    {
+                        this.clickIgnore = ClickIgnoreState.ready;
+                        return;
+                    }
+                    if (isClickKeyElement(this.htmlElement))
+                        this.clickIgnore = ClickIgnoreState.ignoreClick;
                     this.onActivate.emit(null);
                 }
             });
@@ -390,7 +398,7 @@ export class Interactive implements IDisposable
             const fromMouse = NEXT_BLUR_SOURCE != KEYBOARD || NEXT_FOCUS_SOURCE != KEYBOARD;
             NEXT_BLUR_SOURCE = KEYBOARD;
             // clear this just in case
-            this.keyIsDown = false;
+            this.clickIgnore = ClickIgnoreState.ready;
             this.onBlur.emit(fromMouse);
         });
         this.htmlElement.style.position = 'absolute';
@@ -761,10 +769,15 @@ export class Interactive implements IDisposable
         // ignore any event sent from a real pointer device, because we handle those already
         if (ev instanceof PointerEvent && ev.pointerId >= 0 && ev.pointerType) return;
 
-        // see if we will get a keyup event to avoid double activation
-        if (this.keyIsDown)
+        // see if we got/will get a keyup event to avoid double activation
+        if (this.clickIgnore == ClickIgnoreState.ignoreClick)
         {
+            this.clickIgnore = ClickIgnoreState.ready;
             return;
+        }
+        else if (isClickKeyElement(this.htmlElement))
+        {
+            this.clickIgnore = ClickIgnoreState.ignoreKeyUp;
         }
 
         // at this point, we can expect this to be a screen reader sourced fake click
@@ -842,4 +855,16 @@ function isTouch(ev: PointerEvent|TouchEvent|MouseEvent)
 {
     return (SUPPORTS_TOUCH && ev instanceof TouchEvent) ||
         (SUPPORTS_POINTERS && (ev as PointerEvent).pointerType == 'touch');
+}
+
+const buttonInputs = ['button', 'submit', 'reset', 'image']
+function isClickKeyElement(elem: HTMLElement)
+{
+    if (elem.tagName == 'BUTTON' || elem.tagName == 'SUMMARY')
+        return true;
+    if ((elem.tagName == 'A' || elem.tagName == 'AREA') && (elem as HTMLAnchorElement).href)
+        return true;
+    if (elem.tagName == 'INPUT' && buttonInputs.includes((elem as HTMLInputElement).type))
+        return true;
+    return false;
 }
