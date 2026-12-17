@@ -796,7 +796,9 @@ export class Interactive implements IDisposable
             this.clickIgnore = ClickIgnoreState.ready;
             return;
         }
-        else if (isClickKeyElement(this.htmlElement))
+        // if we got a key down (real keypress) and would expect to get a click from a key down
+        // on our element, then ignore the key up and we'll handle the activation here
+        else if (this.keyDownOnUs && isClickKeyElement(this.htmlElement))
         {
             this.clickIgnore = ClickIgnoreState.ignoreKeyUp;
         }
