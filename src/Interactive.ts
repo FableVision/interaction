@@ -289,6 +289,12 @@ export class Interactive implements IDisposable
      * click/keyup events in a different order.
      */
     protected clickIgnore: ClickIgnoreState;
+    /**
+     * If the enter/space key was pressed down while we were focused, to ignore accidental
+     * activation if mouse focus happens during keyup event handling that changes the interaction
+     * context.
+     */
+    protected keyDownOnUs: boolean;
 
     constructor(opts: InteractiveOpts)
     {
@@ -316,12 +322,19 @@ export class Interactive implements IDisposable
         this.currentDragType = DragType.None;
         this.pointerOnly = !!opts.pointerOnly;
         this.clickIgnore = ClickIgnoreState.ready;
+        this.keyDownOnUs = false;
         this.keyboardOnly = opts.keyboardOnly || false;
         this.keyStrat = opts.keyControl || KeyboardActivateStrategy.Normal;
         if (this.keyStrat == KeyboardActivateStrategy.Normal)
         {
-            this.keyStop.on(() => {
+            this.keyStart.on(() => {
                 if (this.manager!.enabled)
+                {
+                    this.keyDownOnUs = true;
+                }
+            });
+            this.keyStop.on(() => {
+                if (this.manager!.enabled && this.keyDownOnUs)
                 {
                     if (this.clickIgnore == ClickIgnoreState.ignoreKeyUp)
                     {
@@ -387,6 +400,8 @@ export class Interactive implements IDisposable
                 // absolutely do not emit the focus event
                 return;
             }
+            // clear key down to require a repress
+            this.keyDownOnUs = false;
             this.focusSource = NEXT_FOCUS_SOURCE;
             const fromMouse = NEXT_FOCUS_SOURCE != KEYBOARD;
             NEXT_FOCUS_SOURCE = KEYBOARD;
@@ -769,6 +784,12 @@ export class Interactive implements IDisposable
         // ignore any event sent from a real pointer device, because we handle those already
         if (ev instanceof PointerEvent && ev.pointerId >= 0 && ev.pointerType) return;
 
+        if (this.clickIgnore == ClickIgnoreState.ignoreKeyUp)
+        {
+            // if we just clicked and got a reclick because the user is holding down the
+            // enter key, ignore that
+            return;
+        }
         // see if we got/will get a keyup event to avoid double activation
         if (this.clickIgnore == ClickIgnoreState.ignoreClick)
         {
