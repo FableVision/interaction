@@ -460,7 +460,10 @@ export class Interactive implements IDisposable
         this.updateHTMLEnabled();
     }
 
-    public get focusable(): boolean { return this._visible && this._enabled && this._parentEnabled && this._inBounds; }
+    public get focusable(): boolean {
+        return this._visible && this._enabled && this._parentEnabled &&
+            this._inBounds && this.keyboardOnly != KEYBOARD_ONLY_NO_INTERACT;
+    }
 
     public get isBeingHeld() : boolean { return this.activePointerId >= 0; }
 
