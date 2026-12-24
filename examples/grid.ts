@@ -5,6 +5,8 @@ import {HEIGHT, Test, TestUI, WIDTH} from './shared';
 
 const cleanup = new DisposableGroup();
 const gridTest: Test = {
+    name: 'Grid',
+    desc: 'Selection within a grid - can use arrow keys to navigate, or tab through rows then cells.',
     setup(stage: Container)
     {
         const top = (HEIGHT - (55 * 5)) / 2;

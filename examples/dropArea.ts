@@ -5,6 +5,8 @@ import {HEIGHT, Test, TestUI, WIDTH} from './shared';
 
 const cleanup = new DisposableGroup();
 const dropAreaTest: Test = {
+    name: 'Drop Area',
+    desc: 'Drag to target drop areas - hold & drop, sticky click/tab, or keyboard select -> select drop area',
     setup(stage: Container)
     {
         const items = [
@@ -16,7 +18,7 @@ const dropAreaTest: Test = {
         for (let i = 0; i < items.length; ++i)
         {
             items[i].x = left + i * 350;
-            items[i].y = 300;
+            items[i].y = 400;
             stage.addChild(items[i]);
         }
 
@@ -33,7 +35,7 @@ const dropAreaTest: Test = {
             if (type == DragType.Keyboard)
             {
                 draggable.x = WIDTH / 2;
-                draggable.y = HEIGHT / 2;
+                draggable.y = HEIGHT / 2 + 100;
             }
             dragStartPos.x = item.x;
             dragStartPos.y = item.y;
@@ -51,7 +53,7 @@ const dropAreaTest: Test = {
         });
 
         draggable.x = WIDTH / 2;
-        draggable.y = HEIGHT / 2;
+        draggable.y = HEIGHT / 2 + 100;
         stage.addChild(draggable);
         InteractionManager.instance.activateContext({items: [draggable.interact], name: 'base'});
     },

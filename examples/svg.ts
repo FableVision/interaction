@@ -5,6 +5,8 @@ import {HEIGHT, Test, TestUI, WIDTH} from './shared';
 
 let cleanup = new DisposableGroup();
 const dragTest: Test = {
+    name: 'SVG Pointer Detection',
+    desc: 'Uses a custom SVG to make a non-rectangular detection area for pointer inputs',
     setup(stage: Container)
     {
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");

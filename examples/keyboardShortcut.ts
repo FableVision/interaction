@@ -5,6 +5,8 @@ import {Test, TestUI, WIDTH} from './shared';
 
 const cleanup = new DisposableGroup();
 const shortcutTest: Test = {
+    name: 'Keyboard Shortcuts',
+    desc: 'Normal mouse usage, normal tab/enter/space usage, but specific keyboard shortcuts to select specific items after selecting their group',
     setup(stage: Container)
     {
         const items = [
@@ -16,7 +18,7 @@ const shortcutTest: Test = {
         for (let i = 0; i < items.length; ++i)
         {
             items[i].x = left + i * 200;
-            items[i].y = 300;
+            items[i].y = 400;
             stage.addChild(items[i]);
             items[i].interact.onActivate.add(() => console.log('Activated item ' + i));
         }
@@ -32,7 +34,7 @@ const shortcutTest: Test = {
         });
 
         group.x = left + 200;
-        group.y = 300;
+        group.y = 400;
         stage.addChildAt(group, 0);
         InteractionManager.instance.activateContext({items: [group.interact], name: 'base'});
         cleanup.add(new Disposable(() => {

@@ -4,9 +4,7 @@
         "declaration": true,
         "module": "es2020",
         "target": "es2017",
-        "moduleResolution": "node",
-        "allowSyntheticDefaultImports": true,
-        "esModuleInterop": true,
+        "moduleResolution": "bundler",
         // "sourceMap": true,
         "skipLibCheck": true,
 

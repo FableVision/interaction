@@ -7,7 +7,7 @@ module.exports = (env, argv) => {
         entry: './examples/index.ts',
         output: {
             filename: 'bundle.js',
-            path: path.resolve(__dirname, 'deploy'),
+            path: path.resolve(__dirname, '../examples-dist'),
         },
         mode: dev ? 'development' : 'production',
         devtool: dev ? 'inline-source-map' : undefined,
@@ -41,8 +41,8 @@ module.exports = (env, argv) => {
                         compilerOptions: {
                             noEmit: false,
                             incremental: true,
+                            declaration: false,
                         },
-                        experimentalWatchApi: true,
                     },
                 },
             ],

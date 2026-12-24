@@ -48,4 +48,6 @@ export interface Test
 {
     setup(stage: Container): void;
     teardown(): void;
+    name: string;
+    desc: string;
 }

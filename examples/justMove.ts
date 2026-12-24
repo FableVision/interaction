@@ -5,6 +5,8 @@ import { HEIGHT, Test, TestUI, WIDTH } from './shared';
 
 let cleanup = new DisposableGroup();
 const mouseMoveTest: Test = {
+    name: 'Mouse Movement',
+    desc: 'Just passive mouse following, without needing a mouse down to trigger',
     setup(stage: Container)
     {
         const item = new TestUI({x: 500, y: 500}, 0x999999, { draggable: DragStrategy.LocalMoveNoDrag, pointerOnly: true, css: {outlineStyle: 'none'}});
