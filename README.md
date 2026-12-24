@@ -1,6 +1,9 @@
 # Fablevision Interaction
 Accessible interactivity designed for Canvas-based (Pixi, Phaser, EaselJS, etc) games.
 
+## Examples
+See https://fablevision.github.io/interaction/, or run locally.
+
 ## Context stacks
 Both Keyboard and InteractionManager use stacks of interaction contexts, so that interactivity can be quickly superseded and then restored
 for things like popups or items that are grouped in the UI for keyboard controls. You'll be expected to use `activateContext()` with a context name
